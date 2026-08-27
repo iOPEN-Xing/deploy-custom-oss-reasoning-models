@@ -1,0 +1,93 @@
+name: retail-slime-local
+
+x-slime-common: &slime-common
+  image: ${SLIME_IMAGE:-slimerl/slime:latest}
+  ipc: host
+  shm_size: 32gb
+  ulimits:
+    memlock: -1
+    stack: 67108864
+  environment:
+    HF_HOME: /workspace/hf-cache
+    HF_HUB_CACHE: /workspace/hf-cache/hub
+    TRANSFORMERS_CACHE: /workspace/hf-cache/transformers
+    SLIME_ROOT: /root/slime
+    MEGATRON_ROOT: /root/Megatron-LM
+    SLIME_RAY_JOB_ADDRESS: http://127.0.0.1:8265
+    PYTHONPATH: /workspace/project/src/post-training-recipe/demo-artifacts/code:/root/Megatron-LM
+    NCCL_IB_DISABLE: "1"
+    NCCL_NVLS_ENABLE: "0"
+    NCCL_SOCKET_IFNAME: eth0
+    GLOO_SOCKET_IFNAME: eth0
+    NVTE_FLASH_ATTN: "0"
+    NVTE_FUSED_ATTN: "0"
+    PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+    WANDB_MODE: offline
+  volumes:
+    - ${PROJECT_ROOT:-.}:/workspace/project:rw
+    - ${LOCAL_OUTPUT_DIR:-./local-output}:/workspace/output:rw
+    - ${HF_CACHE_DIR:-./.cache/huggingface}:/workspace/hf-cache:rw
+  networks:
+    slime-local:
+
+services:
+  actor:
+    <<: *slime-common
+    hostname: actor-5090
+    command:
+      - bash
+      - -lc
+      - >-
+        ray stop --force;
+        exec ray start --head --node-ip-address=172.30.0.2 --port=6379
+        --dashboard-host=0.0.0.0 --dashboard-port=8265 --num-gpus=4
+        --disable-usage-stats --block
+    ports:
+      - "8265:8265"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0", "1", "4", "5"]
+              capabilities: [gpu]
+    networks:
+      slime-local:
+        ipv4_address: 172.30.0.2
+    healthcheck:
+      test: ["CMD-SHELL", "ray status >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  rollout:
+    <<: *slime-common
+    hostname: rollout-4090
+    depends_on:
+      actor:
+        condition: service_healthy
+    command:
+      - bash
+      - -lc
+      - >-
+        ray stop --force;
+        exec ray start --address=172.30.0.2:6379
+        --node-ip-address=172.30.0.3 --num-gpus=2
+        --disable-usage-stats --block
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["2", "3"]
+              capabilities: [gpu]
+    networks:
+      slime-local:
+        ipv4_address: 172.30.0.3
+
+networks:
+  slime-local:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

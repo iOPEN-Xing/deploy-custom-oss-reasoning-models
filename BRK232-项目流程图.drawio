@@ -1,0 +1,140 @@
+<mxfile host="app.diagrams.net" modified="2026-08-26T21:40:00.000Z" agent="WorkBuddy" version="24.0.0">
+  <diagram id="callchain" name="1-完整调用链">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t1" value="完整调用链：一条 JSONL 样本 → 训练器" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="380" y="20" width="640" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" value="JSONL 样本&#10;（含 metadata: expected_actions/amounts/tools/resolution）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="80" y="110" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="retail_generate.py&#10;retail_agent_generate()&#10;多轮 rollout 控制循环" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="110" width="240" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="SGLang 推理引擎&#10;POST /generate&#10;返回 sampled token + logprob" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="700" y="110" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="_parse_model_response()&#10;解析文本 + 工具调用" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="230" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="_execute_tool()&#10;retail_tools.py 模拟后端&#10;（get_order_details / submit_resolution ...）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="700" y="230" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" value="output_tools 记录&#10;[{name, args}]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="330" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" value="score_retail()&#10;retail_reward.py 薄 shim&#10;直接返回 sample.reward" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="440" width="240" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" value="retail_grader_rft_tools_v3.py&#10;八维评分 + 硬封顶&#10;args / arguments / function.arguments&#10;+ 当前 submit schema 契约测试" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="700" y="440" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="sample.reward = reward_dict&#10;assistant 使用真实 old-policy logprob&#10;缺失/错位时 fail closed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="560" width="240" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" value="SLIME 训练器&#10;（GRPO 组内优势 / 非对称裁剪）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="700" y="560" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="n1" target="n2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="n2" target="n3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;dashed=1;" edge="1" parent="1" source="n3" target="n4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="n4" target="n5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;dashed=1;" edge="1" parent="1" source="n5" target="n6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="n6" target="n7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;dashed=1;" edge="1" parent="1" source="n7" target="n8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="n7" target="n9"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="n9" target="n10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="lbl" value="绿色节点 = 已由生产路径测试锁定的正确性契约" style="text;html=1;fontSize=11;fontColor=#2f6b2f;align=left;" vertex="1" parent="1">
+          <mxGeometry x="100" y="680" width="300" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="stages" name="2-训练阶段真相">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t2" value="两条独立实验线与仓库实现边界" style="text;html=1;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="380" y="20" width="640" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="历史命名路径&#10;post-training-sft-recipe" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="100" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s1t" value="submit_sft.py 启动 retail_slime_train.py&#10;+ Qwen3-32B + GRPO 参数&#10;→ 实际为历史 32B async-GRPO seed job&#10;文件名保留，但 README/notebook 已明确标注" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;" vertex="1" parent="1">
+          <mxGeometry x="420" y="90" width="340" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="14B SLIME 工程线&#10;独立训练路径" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="220" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s2t" value="Qwen3-14B，warm_start=False 默认冷启动&#10;可选 adapter 必须来自同一 14B 基座&#10;merge_and_unload 后做全参数 GRPO&#10;→ 不跨 32B/14B 共享 LoRA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;" vertex="1" parent="1">
+          <mxGeometry x="420" y="210" width="340" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="32B Low-Level API&#10;主结果线" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="340" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s3t" value="Qwen3-32B 服务端 LoRA 更新&#10;承载 58.1% → 86.9% 主结果&#10;当前 notebook 为私有预览 Markdown 讲解&#10;→ 结果线存在，但仓库不宣称可独立运行部署" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;" vertex="1" parent="1">
+          <mxGeometry x="420" y="330" width="340" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="concl" value="统一口径：32B 回答效果，14B 回答工程；grader 回归只回答评分正确性。&#10;模型指标、代码可复现范围与个人贡献分别陈述。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="480" width="640" height="70" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="contract" name="3-grader契约不一致">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t3" value="Grader 契约修复：从静默错位到测试闭环" style="text;html=1;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="380" y="20" width="640" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="rollout 生成器输出&#10;[{name, args}]&#10;&#10;score_retail(tool_calls=&#10;  [{name, args}])" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="统一解析层&#10;支持 {args} / {arguments} /&#10;{function:{arguments}}&#10;并解析 JSON 字符串参数" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="460" y="120" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="生产 contract tests&#10;合法 args / arguments → 1.00&#10;空提交 → 0.55&#10;错误订单 → 0.55" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="840" y="120" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="实时 schema：submit_resolution&#10;(order_id, resolution_summary)&#10;校验正确订单 + 非空摘要&#10;历史 items 形状仅保留给旧 fixture" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;" vertex="1" parent="1">
+          <mxGeometry x="80" y="300" width="480" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="结果：合法轨迹不误罚，非法提交不能绕过；&#10;reward 语义由生产路径测试持续锁定。" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="300" width="320" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ce1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="c1" target="c2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ce2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="c2" target="c3"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="split" name="4-数据切分泄漏">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t4" value="验证集实体泄漏（数据切分问题）" style="text;html=1;fontSize=20;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="380" y="20" width="640" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="当前切分：随机切行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="实测泄漏：&#10;RFT val 的 order+item 92.3% 在 train 出现&#10;SFT val 全部订单/商品组合都在 train 出现&#10;val 缺 cancel/replacement/shipping_credit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;" vertex="1" parent="1">
+          <mxGeometry x="460" y="100" width="420" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" value="正确定位：开发回归集&#10;能检查训练退化与工具格式&#10;不能单独证明新客户/新订单/新模板 OOD 泛化" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;" vertex="1" parent="1">
+          <mxGeometry x="80" y="260" width="420" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" value="严格评测：按 order / customer / template 分组&#10;+ 未见实体、未见模板、稀有动作和工具异常集" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="260" width="420" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="de1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="d1" target="d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="de2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="d2" target="d3"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
